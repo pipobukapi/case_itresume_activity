@@ -3,6 +3,7 @@ import pytest
 
 from case_itresume_activity.sessions import assign_sessions
 
+# Exercise the timeout boundary and invalid timeout values.
 @pytest.mark.parametrize(
     "interval, expected",
     [
@@ -36,6 +37,7 @@ def test_independent_user_sessions(sample_events):
     ]
 
 def test_preserves_original_dataframe(sample_events):
+    # Keep an independent copy to detect unintended mutation.
     original = sample_events.copy(deep=True)
 
     assign_sessions(sample_events)
@@ -49,6 +51,7 @@ def test_preserves_event_count(sample_events):
 
     assert len(result) == len(sample_events)
 
+# Exercise the timeout boundary and invalid timeout values.
 @pytest.mark.parametrize("timeout", [0, -1])
 def test_invalid_timeout(sample_events, timeout):
     with pytest.raises(ValueError):

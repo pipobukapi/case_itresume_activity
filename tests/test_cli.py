@@ -4,6 +4,7 @@ import sys
 import pytest
 
 def run_cli(*args):
+    # Use the same Python interpreter as the test runner.
     return subprocess.run(
         [
             sys.executable,
@@ -20,6 +21,7 @@ def run_cli(*args):
 def test_cli_success(sample_csv, argument):
     result = run_cli(argument, sample_csv)
 
+    # Verify that the command completes successfully.
     assert result.returncode == 0
 
     assert "ItResume Activity Analysis" in result.stdout
@@ -31,6 +33,7 @@ def test_cli_success(sample_csv, argument):
 def test_cli_help():
     result = run_cli("--help")
 
+    # Verify that the command completes successfully.
     assert result.returncode == 0
     assert "--path" in result.stdout
 

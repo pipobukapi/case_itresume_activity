@@ -18,11 +18,13 @@ def load_events(path: str | Path) -> pd.DataFrame:
     if not path.is_file():
         raise FileNotFoundError(f"File not found: {path}")
 
+    # The source export uses semicolons rather than commas.
     events = pd.read_csv(path, sep=";")
 
     if events.empty:
         raise ValueError("CSV file contains no events")
 
+    # Validate raw values before converting timestamps.
     validate_events(events)
 
     events["created_at"] = pd.to_datetime(
@@ -30,6 +32,7 @@ def load_events(path: str | Path) -> pd.DataFrame:
         errors="raise",
     )
 
+    # Keep events in chronological order within each user.
     events = events.sort_values(
         by=["user_id", "created_at"],
         kind="stable",
@@ -38,6 +41,7 @@ def load_events(path: str | Path) -> pd.DataFrame:
     return events
 
 def validate_events(events: pd.DataFrame) -> None:
+    # Check the schema before accessing individual columns.
     missing_columns = REQUIRED_COLUMNS - set(events.columns)
 
     if missing_columns:
@@ -45,6 +49,7 @@ def validate_events(events: pd.DataFrame) -> None:
             f"Missing required columns: {sorted(missing_columns)}"
         )
 
+    # Missing check results are allowed only for code runs.
     non_nullable_columns = [
         "created_at",
         "user_id",
@@ -55,6 +60,7 @@ def validate_events(events: pd.DataFrame) -> None:
     if events[non_nullable_columns].isna().any().any():
         raise ValueError("Required columns contain missing values")
 
+    # User and problem identifiers must be integers.
     for column in ("user_id", "problem_id"):
         if not pd.api.types.is_integer_dtype(events[column]):
             raise ValueError(f"{column} must contain integers")
@@ -62,6 +68,7 @@ def validate_events(events: pd.DataFrame) -> None:
     if not events["type"].isin(VALID_EVENT_TYPES).all():
         raise ValueError("Invalid event type")
 
+    # Validate check results according to the event type.
     run_events = events["type"].eq("run")
     submit_events = events["type"].eq("submit")
 

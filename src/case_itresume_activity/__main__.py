@@ -11,6 +11,7 @@ from .metrics import (
 )
 
 def parse_args() -> argparse.Namespace:
+    # Define the required input path and its short alias.
     parser = argparse.ArgumentParser(
         prog="case_itresume_activity",
         description="Analyze ItResume user activity.",
@@ -29,6 +30,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
 
+    # Load the dataset and calculate all metrics before printing results.
     try:
         events = load_events(args.path)
 
@@ -37,15 +39,18 @@ def main() -> int:
         problems_per_session = mean_problems_per_session(events)
         popular_hour = peak_hour(events)
 
+    # Report expected input errors without a traceback.
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
 
+    # Wrap the end of the final hourly interval to midnight.
     next_hour = (popular_hour + 1) % 24
 
     print("ItResume Activity Analysis")
     print("-" * 50)
 
+    # Display basic dataset statistics before the analytical metrics.
     print(f"Source: {args.path}")
     print(f"Events: {len(events)}")
     print(f"Users: {events['user_id'].nunique()}")
@@ -73,6 +78,7 @@ def main() -> int:
         f"{popular_hour:02d}:00 - {next_hour:02d}:00"
     )
 
+    # A zero exit status signals successful completion.
     return 0
 
 if __name__ == "__main__":

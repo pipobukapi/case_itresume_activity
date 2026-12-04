@@ -28,6 +28,7 @@ def test_load_events_missing_file(tmp_path):
 def test_load_events_empty_file(tmp_path, sample_events):
     path = tmp_path / "empty.csv"
 
+    # Create a header-only CSV to test empty input.
     sample_events.iloc[:0].to_csv(
         path, sep=";", index=False
     )
@@ -38,6 +39,7 @@ def test_load_events_empty_file(tmp_path, sample_events):
 def test_load_events_sorting(tmp_path, sample_events):
     path = tmp_path / "unsorted.csv"
 
+    # Reverse the input order to exercise chronological sorting.
     sample_events.iloc[::-1].to_csv(
         path, sep=";", index=False
     )

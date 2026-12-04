@@ -22,6 +22,7 @@ def test_mean_solving_time_without_success(sample_events):
     with pytest.raises(ValueError):
         mean_solving_time(events)
 
+# Verify equal weighting of problems with different numbers of solvers.
 def test_mean_solving_time_weighted_by_problem():
     events = pd.DataFrame({
         "user_id": [1, 1, 2, 2, 1, 1],
@@ -49,6 +50,7 @@ def test_mean_solving_time_weighted_by_problem():
 def test_mean_daily_activity(sample_events):
     assert mean_daily_activity(sample_events) == 1.25
 
+# Daily activity includes gaps between the first and last event.
 def test_daily_activity_includes_breaks():
     events = pd.DataFrame({
         "user_id": [1, 1, 1, 1, 2, 2, 2],
@@ -119,6 +121,7 @@ def test_empty_events(sample_events, metric):
         (peak_hour, 16),
     ],
 )
+# Check the expected results only when the original CSV is available.
 def test_reference_dataset(metric, expected):
     path = (
         Path(__file__).resolve().parents[1]
