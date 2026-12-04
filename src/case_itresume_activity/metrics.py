@@ -83,4 +83,15 @@ def mean_problems_per_session(events: pd.DataFrame) -> float:
     return round(float(problems_per_session.mean()), 2)
 
 def peak_hour(events: pd.DataFrame) -> int:
-    raise NotImplementedError
+    if events.empty:
+        raise ValueError("No events available")
+
+    hours = events["created_at"].dt.hour
+
+    users_per_hour = (
+        events.groupby(hours)["user_id"]
+        .nunique()
+        .sort_index()
+    )
+
+    return int(users_per_hour.idxmax())
