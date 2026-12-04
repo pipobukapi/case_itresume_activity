@@ -1,5 +1,7 @@
 import pandas as pd
 
+from .sessions import assign_sessions
+
 def mean_solving_time(events: pd.DataFrame) -> float:
     group_columns = ["user_id", "problem_id"]
 
@@ -46,7 +48,26 @@ def mean_solving_time(events: pd.DataFrame) -> float:
     return round(float(problem_means.mean()), 2)
 
 def mean_daily_activity(events: pd.DataFrame) -> float:
-    raise NotImplementedError
+    if events.empty:
+        raise ValueError("No events available")
+
+    events = events.copy()
+
+    events["date"] = events["created_at"].dt.normalize()
+
+    daily_bounds = (
+        events.groupby(["user_id", "date"])["created_at"]
+        .agg(["min", "max"])
+    )
+
+    daily_duration = (
+        daily_bounds["max"]
+        - daily_bounds["min"]
+    ).dt.total_seconds()
+
+    mean_hours = daily_duration.mean() / 3600
+
+    return round(float(mean_hours), 2)
 
 def mean_problems_per_session(events: pd.DataFrame) -> float:
     raise NotImplementedError
