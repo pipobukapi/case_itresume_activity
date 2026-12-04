@@ -70,7 +70,17 @@ def mean_daily_activity(events: pd.DataFrame) -> float:
     return round(float(mean_hours), 2)
 
 def mean_problems_per_session(events: pd.DataFrame) -> float:
-    raise NotImplementedError
+    if events.empty:
+        raise ValueError("No events available")
+
+    sessions = assign_sessions(events)
+
+    problems_per_session = (
+        sessions.groupby(["user_id", "session_id"])["problem_id"]
+        .nunique()
+    )
+
+    return round(float(problems_per_session.mean()), 2)
 
 def peak_hour(events: pd.DataFrame) -> int:
     raise NotImplementedError
